@@ -640,6 +640,19 @@ function computeEndIndex() {
   return series.length - 1;
 }
 
+// Finds the first day index (from Oct 1) that has snow (>0) anywhere in
+// the country, so the left edge of the slider always lands on the day
+// snow was actually first observed that season.
+function computeStartIndex() {
+  for (let idx = 0; idx < series.length; idx++) {
+    const day = series[idx];
+    for (let s = 0; s < N; s++) {
+      if (day[s] !== null && day[s] > 0) return idx;
+    }
+  }
+  return 0;
+}
+
 const slider = document.getElementById('slider');
 const dateLabel = document.getElementById('dateLabel');
 const playBtn = document.getElementById('playBtn');
@@ -744,7 +757,7 @@ async function loadYear(yearKey) {
   if (!yd) return;
   dates = yd.dates;
   series = yd.series;
-  startIndex = Math.min(yd.startIndex, dates.length - 1);
+  startIndex = computeStartIndex();
   endIndex = Math.max(computeEndIndex(), startIndex);
 
   globalMax = computeGlobalMax();
